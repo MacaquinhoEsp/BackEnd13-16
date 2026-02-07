@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Usuarios</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gray-50 min-h-screen p-6">
+    <div class="max-w-4xl mx-auto">
+      <h1 class="text-3xl font-bold text-gray-800 mb-8 text-center">
+        Lista de Usuarios
+      </h1>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {% for user in users %}
+        <div
+          class="bg-white rounded-xl shadow-md overflow-hidden border border-gray-200 hover:shadow-lg transition-shadow duration-300"
+        >
+          <div class="p-6">
+            <div class="flex items-start space-x-4">
+              <div class="flex-shrink-0">
+                <img
+                  src="{{ user.propic.url }}"
+                  alt="{{ user.name }}"
+                  class="w-20 h-20 rounded-full object-cover border-2 border-gray-200"
+                />
+              </div>
+              <div class="flex-1">
+                <h3 class="text-xl font-semibold text-gray-800 mb-1">
+                  {{ user.name }}
+                </h3>
+                <p class="text-gray-600 mb-2">
+                  <span class="font-medium">Email:</span> {{ user.mail }}
+                </p>
+                <div
+                  class="text-sm text-gray-500 bg-gray-100 px-2 py-1 rounded inline-block"
+                >
+                  {{ user.propic.name }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="col-span-2 text-center py-12">
+          <div
+            class="bg-yellow-50 border border-yellow-200 rounded-lg p-6 inline-block"
+          >
+            <p class="text-yellow-700 text-lg">
+              👥 No hay usuarios registrados en el sistema.
+            </p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </body>
+</html>

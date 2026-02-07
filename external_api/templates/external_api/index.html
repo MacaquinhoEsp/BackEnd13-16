@@ -1,0 +1,192 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Tarea 14 - API Externa</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 40px;
+        background: #f5f5f5;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+      .header {
+        background: #4a6fa5;
+        color: white;
+        padding: 20px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+      }
+      .endpoints {
+        display: flex;
+        gap: 10px;
+        margin: 20px 0;
+        flex-wrap: wrap;
+      }
+      .endpoint-btn {
+        padding: 10px 20px;
+        background: #28a745;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        font-weight: bold;
+        transition: background 0.3s;
+      }
+      .endpoint-btn:hover {
+        background: #218838;
+      }
+      .data-container {
+        margin-top: 30px;
+        padding: 20px;
+        border: 2px solid #ddd;
+        border-radius: 5px;
+        background: #f8f9fa;
+      }
+      .data-item {
+        margin: 15px 0;
+        padding: 15px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        background: white;
+        font-family: monospace;
+        font-size: 14px;
+        overflow-x: auto;
+      }
+      .error {
+        color: #721c24;
+        padding: 15px;
+        background: #f8d7da;
+        border: 1px solid #f5c6cb;
+        border-radius: 5px;
+        margin: 20px 0;
+      }
+      .success {
+        color: #155724;
+        padding: 15px;
+        background: #d4edda;
+        border: 1px solid #c3e6cb;
+        border-radius: 5px;
+        margin: 20px 0;
+      }
+      .code-example {
+        background: #2b2b2b;
+        color: #f8f8f2;
+        padding: 15px;
+        border-radius: 5px;
+        font-family: "Courier New", monospace;
+        overflow-x: auto;
+        margin: 20px 0;
+      }
+      .api-info {
+        background: #e7f3ff;
+        padding: 15px;
+        border-radius: 5px;
+        margin: 20px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>📡 Tarea 14: Uso de API Externa</h1>
+        <p>Demostración de integración con API pública REST</p>
+      </div>
+
+      <div class="api-info">
+        <h2>🔗 API utilizada: <strong>{{ api_name }}</strong></h2>
+        <p>
+          📌 URL base:
+          <a href="{{ api_url }}" target="_blank" style="color: #0066cc"
+            >{{ api_url }}</a
+          >
+        </p>
+        <p>ℹ️ Esta es una API de prueba gratuita que simula datos reales</p>
+      </div>
+
+      <h3>🎯 Selecciona un endpoint para probar:</h3>
+      <div class="endpoints">
+        {% for endpoint in endpoints %}
+        <a href="?endpoint={{ endpoint.url|slice:'1:' }}" class="endpoint-btn">
+          {{ endpoint.name }}
+        </a>
+        {% endfor %}
+      </div>
+
+      {% if selected_endpoint %}
+      <div class="success">
+        <h3>✅ Endpoint seleccionado: <code>/{{ selected_endpoint }}</code></h3>
+        <p>
+          📊 Total de resultados en la API:
+          <strong>{{ total_results }}</strong> (mostrando primeros 5)
+        </p>
+      </div>
+      {% endif %} {% if error %}
+      <div class="error">
+        <h3>❌ Error de conexión:</h3>
+        <p>{{ error }}</p>
+        <p>⚠️ Verifica tu conexión a internet o intenta nuevamente.</p>
+      </div>
+      {% endif %} {% if api_data %}
+      <div class="data-container">
+        <h3>📊 Datos obtenidos de la API:</h3>
+        {% for item in api_data %}
+        <div class="data-item">
+          <pre>{{ item|pprint }}</pre>
+        </div>
+        {% endfor %}
+      </div>
+      {% elif not selected_endpoint %}
+      <div class="data-container">
+        <h3>👈 Instrucciones:</h3>
+        <p>
+          1. Haz clic en cualquier botón de arriba para seleccionar un endpoint
+        </p>
+        <p>2. La aplicación hará una petición GET a la API externa</p>
+        <p>3. Verás los datos en formato JSON en esta sección</p>
+        <p>
+          4. Puedes probar diferentes endpoints para ver distintos tipos de
+          datos
+        </p>
+      </div>
+      {% endif %}
+
+      <hr />
+
+      <h3>💻 Código Python del backend:</h3>
+      <div class="code-example">
+        # views.py - Vista principal import requests from django.shortcuts
+        import render def api_test_view(request): # Configuración de la API
+        context = { 'api_name': 'JSONPlaceholder', 'api_url':
+        'https://jsonplaceholder.typicode.com/', 'endpoints': [ {'name':
+        'Posts', 'url': '/posts'}, {'name': 'Comments', 'url': '/comments'}, #
+        ... más endpoints ] } # Obtener endpoint seleccionado selected_endpoint
+        = request.GET.get('endpoint', 'posts') if selected_endpoint: try: # 🔥
+        Petición HTTP a API externa response = requests.get(
+        f'https://jsonplaceholder.typicode.com/{selected_endpoint}' ) data =
+        response.json() # Limitar resultados para vista context['api_data'] =
+        data[:5] if isinstance(data, list) else [data]
+        context['selected_endpoint'] = selected_endpoint
+        context['total_results'] = len(data) if isinstance(data, list) else 1
+        except Exception as e: context['error'] = f"Error: {str(e)}" return
+        render(request, 'external_api/index.html', context)
+      </div>
+
+      <div class="success">
+        <h3>✅ Tarea 14 Completada</h3>
+        <p>✔️ App Django creada: <code>external_api</code></p>
+        <p>✔️ Integración con API externa funcionando</p>
+        <p>✔️ Peticiones HTTP gestionadas desde el backend</p>
+        <p>✔️ Datos mostrados en template Django</p>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,115 @@
+<<<<<<< HEAD
+<!doctype html>
+=======
+<!DOCTYPE html>
+>>>>>>> 41945bc659673c56240d6684a9a70c2ce75d1eab
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Mi Sitio</title>
+<<<<<<< HEAD
+
+    <!-- ===== GOOGLE ANALYTICS TAG - INICIO ===== -->
+    <!-- Google Tag (gtag.js) - Google Analytics 4 -->
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id={{ GOOGLE_ANALYTICS_MEASUREMENT_ID }}"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+      gtag("config", "{{ GOOGLE_ANALYTICS_MEASUREMENT_ID }}");
+    </script>
+    <!-- Fin Google Tag -->
+    <!-- ===== GOOGLE ANALYTICS TAG - FIN ===== -->
+
+=======
+>>>>>>> 41945bc659673c56240d6684a9a70c2ce75d1eab
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="dark:bg-slate-950 bg-gradient-to-br min-h-screen font-inter">
+    <nav class="dark:bg-blue-950 bg-white shadow-md py-4">
+      <div class="max-w-6xl mx-auto px-4">
+        <div class="flex justify-between items-center">
+          <!-- Logo -->
+          <div class="text-xl font-bold text-blue-800">Misitio</div>
+
+          <!-- Menú de navegación -->
+          <div class="flex space-x-4 items-center">
+            <a
+              href="/"
+              class="bg-blue-600 text-white px-6 py-2 rounded-lg font-medium shadow-md hover:bg-blue-700 hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1"
+            >
+              Inicio
+            </a>
+            <a
+              href="/myapp/"
+              class="bg-gray-200 text-gray-700 px-6 py-2 rounded-lg font-medium shadow-sm hover:bg-gray-300 hover:shadow-md transition-all duration-300 transform hover:-translate-y-1"
+            >
+              Mi App
+            </a>
+
+            {% if user.is_authenticated %}
+            <!-- Usuario logueado -->
+            <div class="flex items-center space-x-4">
+              <!-- Botón Productos -->
+              <a
+                href="/myapp/products/"
+                class="bg-green-500 text-white px-4 py-2 rounded-lg font-medium shadow-md hover:bg-green-600 hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1"
+              >
+                Productos
+              </a>
+
+              <!-- Nombre de usuario -->
+              <span class="text-green-600 font-medium">
+                Hola, <strong>{{ user.username }}</strong>
+              </span>
+
+              <!-- Formulario Logout -->
+              <form action="/users/logout/" method="post" class="m-0">
+                {% csrf_token %}
+                <button
+                  type="submit"
+                  class="bg-red-500 text-white px-4 py-2 rounded-lg font-medium shadow-md hover:bg-red-600 hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1"
+                >
+                  Cerrar Sesión
+                </button>
+              </form>
+            </div>
+            {% else %}
+            <!-- Usuario NO logueado -->
+            <div class="flex space-x-2">
+              <a
+                href="/users/login/"
+                class="bg-green-500 text-white px-4 py-2 rounded-lg font-medium shadow-md hover:bg-green-600 hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1"
+              >
+                Iniciar Sesión
+              </a>
+              <a
+                href="/users/register/"
+                class="bg-purple-500 text-white px-4 py-2 rounded-lg font-medium shadow-md hover:bg-purple-600 hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1"
+              >
+                Registrarse
+              </a>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    {% block content %}
+    <div class="max-w-6xl mx-auto mt-10 p-6">
+      <h1 class="text-3xl font-bold text-center text-gray-800">
+        Bienvenido a Mi Sitio
+      </h1>
+      <p class="text-center text-gray-600 mt-4">
+        Selecciona una opción del menú para comenzar.
+      </p>
+    </div>
+    {% endblock %}
+  </body>
+</html>

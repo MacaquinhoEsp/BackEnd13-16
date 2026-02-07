@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Mi App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="dark:bg-slate-950 bg-gray-100 p-4">
+    <nav class="dark:bg-blue-950 bg-white shadow-md py-4">
+      <div class="max-w-6xl mx-auto px-4">
+        <div class="flex justify-between items-center">
+          <!-- Logo -->
+          <div class="text-xl font-bold text-blue-800">Misitio</div>
+
+          <div class="flex space-x-4">
+            <a
+              href="/"
+              class="bg-blue-600 text-white px-6 py-2 rounded-lg font-medium shadow-md hover:bg-blue-700 hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1"
+            >
+              Inicio
+            </a>
+            <a
+              href="/templates/"
+              class="bg-gray-200 text-gray-700 px-6 py-2 rounded-lg font-medium shadow-sm hover:bg-gray-300 hover:shadow-md transition-all duration-300 transform hover:-translate-y-1"
+            >
+              Mi App
+            </a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="flex justify-between items-center mb-8">
+      <div class="flex-auto text-center font-bold text-2xl text-blue-700">
+        Bienvenido a mi app
+      </div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div
+        class="dark:bg-blue-600 bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300"
+      >
+        <h2 class="text-xl font-semibold mb-4 text-gray-800">Suma</h2>
+        <form method="post" action="/myapp/suma/">
+          <div class="mb-4">
+            <input
+              type="number"
+              name="num1"
+              placeholder="Número 1"
+              class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+              required
+            />
+          </div>
+          <div class="mb-4">
+            <input
+              type="number"
+              name="num2"
+              placeholder="Número 2"
+              class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+              required
+            />
+          </div>
+          <button
+            type="submit"
+            class="dark:bg-slate-950 w-full bg-blue-600 text-white py-3 rounded-lg font-medium shadow-md hover:bg-blue-700 hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1"
+          >
+            Calcular Suma
+          </button>
+        </form>
+      </div>
+
+      <div
+        class="dark:bg-blue-600 bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300"
+      >
+        <h2 class="text-xl font-semibold mb-4 text-gray-800">Resta</h2>
+        <form method="post" action="/myapp/resta/">
+          <div class="mb-4">
+            <input
+              type="number"
+              name="num1"
+              placeholder="Número 1"
+              class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+              required
+            />
+          </div>
+          <div class="mb-4">
+            <input
+              type="number"
+              name="num2"
+              placeholder="Número 2"
+              class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+              required
+            />
+          </div>
+          <button
+            type="submit"
+            class="dark:bg-slate-950 w-full bg-blue-600 text-white py-3 rounded-lg font-medium shadow-md hover:bg-blue-700 hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1"
+          >
+            Calcular Resta
+          </button>
+        </form>
+      </div>
+    </div>
+  </body>
+</html>

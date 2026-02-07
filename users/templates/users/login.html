@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+{% extends 'base.html' %} {% block content %}
+<div class="max-w-md mx-auto mt-10 p-6 bg-white rounded-lg shadow-md">
+  <h1 class="text-2xl font-bold text-center mb-6">Iniciar Sesión</h1>
+
+  <form method="post">
+    {% csrf_token %}
+
+    <!-- ✅ CAMPO OCULTO PARA REDIRECCIÓN - TAREA 9 -->
+    {% if request.GET.next %}
+    <input type="hidden" name="next" value="{{ request.GET.next }}" />
+    {% endif %}
+
+    <div class="mb-4">
+      <label class="block text-gray-700 text-sm font-bold mb-2">Usuario:</label>
+      <input
+        type="text"
+        name="username"
+        autofocus
+        autocapitalize="none"
+        autocomplete="username"
+        maxlength="150"
+        required
+        id="id_username"
+        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+      />
+    </div>
+
+    <div class="mb-6">
+      <label class="block text-gray-700 text-sm font-bold mb-2"
+        >Contraseña:</label
+      >
+      <input
+        type="password"
+        name="password"
+        autocomplete="current-password"
+        required
+        id="id_password"
+        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+      />
+    </div>
+
+    {% if form.errors %}
+    <div class="mb-4 p-3 bg-red-100 text-red-700 rounded border border-red-300">
+      <strong>Error:</strong> Usuario o contraseña incorrectos.
+    </div>
+    {% endif %}
+
+    <button
+      type="submit"
+      class="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition duration-300 font-medium"
+    >
+      Entrar
+    </button>
+  </form>
+
+  <p class="mt-4 text-center text-gray-600">
+    ¿No tienes cuenta?
+    <a
+      href="{% url 'users:register' %}"
+      class="text-blue-600 hover:underline font-medium"
+      >Regístrate aquí</a
+    >
+  </p>
+
+  {% if request.GET.next %}
+  <div class="mt-4 p-2 bg-blue-50 rounded text-sm text-blue-700 text-center">
+    Serás redirigido automáticamente después del login
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

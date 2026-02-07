@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+{% extends 'base.html' %} {% load static %} {% block content %}
+<div class="min-h-screen bg-gray-50 py-8">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Columna izquierda: Información del juego -->
+      <div class="lg:col-span-2">
+        <!-- Header -->
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+          <div class="flex justify-between items-center mb-4">
+            <h1 class="text-3xl font-bold text-gray-800" id="room-name">
+              {{ game.room_name }}
+            </h1>
+            <span
+              id="game-status"
+              class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium"
+            >
+              {{ game.get_game_state_display }}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 text-sm text-gray-600">
+            <div>
+              <strong>Jugador X:</strong>
+              <span id="player-x">{{ game.owner.username }}</span>
+              {% if game.owner == user %}
+              <span
+                class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs ml-2"
+                >Tú</span
+              >
+              {% endif %}
+            </div>
+            <div>
+              <strong>Jugador O:</strong>
+              <span id="player-o">
+                {% if game.player2 %} {{ game.player2.username }} {% else %}
+                Esperando... {% endif %}
+              </span>
+              {% if game.player2 == user %}
+              <span
+                class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs ml-2"
+                >Tú</span
+              >
+              {% endif %}
+            </div>
+            <div>
+              <strong>Turno actual:</strong>
+              <span
+                id="current-player"
+                class="font-bold {% if game.current_player == 'X' %}text-red-600{% else %}text-blue-600{% endif %}"
+              >
+                {{ game.current_player }}
+              </span>
+            </div>
+            <div>
+              <strong>Tu ficha:</strong>
+              <span id="my-symbol" class="font-bold">
+                {% if player_symbol == 'X' %} ❌ {% elif player_symbol == 'O' %}
+                ⭕ {% else %} 👀 {% endif %}
+              </span>
+            </div>
+          </div>
+
+          <!-- Botón Unirse - VERSIÓN MEJORADA -->
+          {% if not is_player and game.game_state == 'WAITING' and user !=
+          game.owner %}
+          <div class="mt-4">
+            <a
+              href="{% url 'games:join_game' game.room_name %}"
+              class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded transition duration-300 inline-block text-center w-full"
+            >
+              🎮 Unirse como Jugador O
+            </a>
+            <p class="text-gray-500 text-sm mt-2 text-center">
+              ¡Haz clic para unirte a esta partida!
+            </p>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Resto del código del tablero permanece igual -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+          <h2 class="text-2xl font-bold text-center mb-6">Tablero</h2>
+
+          <div class="text-center">
+            <div class="inline-block bg-gray-100 p-4 rounded-lg">
+              <div id="game-board" class="grid grid-cols-3 gap-2 mb-4">
+                {% for i in "012345678" %}
+                <div
+                  id="cell-{{ i }}"
+                  class="w-20 h-20 border-2 border-gray-400 bg-white text-4xl font-bold flex items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors"
+                  data-position="{{ i }}"
+                >
+                  {% if game.board|slice:i|last == 'X' %} ❌ {% elif
+                  game.board|slice:i|last == 'O' %} ⭕ {% endif %}
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Columna derecha: Chat -->
+      <div class="lg:col-span-1">
+        <div class="bg-white rounded-lg shadow-lg p-6 h-full">
+          <h2 class="text-2xl font-bold text-gray-800 mb-4">💬 Chat</h2>
+
+          <div
+            id="chat-messages"
+            class="h-64 overflow-y-auto mb-4 border border-gray-200 rounded-lg p-3 bg-gray-50"
+          >
+            <div class="text-center text-gray-500 text-sm">
+              El chat está listo...
+            </div>
+          </div>
+
+          <div class="flex space-x-2">
+            <input
+              type="text"
+              id="chat-input"
+              placeholder="Escribe un mensaje..."
+              class="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              maxlength="200"
+            />
+            <button
+              id="chat-send"
+              class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300"
+            >
+              Enviar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Datos para JavaScript -->
+    {{ game_data|json_script:"game-data" }}
+  </div>
+</div>
+
+<!-- JavaScript (permanece igual) -->
+<script>
+  const gameData = JSON.parse(document.getElementById("game-data").textContent);
+
+  const gameSocket = new WebSocket(
+    "ws://" + window.location.host + "/ws/game/" + gameData.room_name + "/"
+  );
+
+  gameSocket.onopen = function (e) {
+    console.log("Conexión WebSocket establecida");
+  };
+
+  gameSocket.onclose = function (e) {
+    console.log("Conexión WebSocket cerrada");
+  };
+
+  gameSocket.onmessage = function (e) {
+    const data = JSON.parse(e.data);
+
+    if (data.type === "game_update") {
+      updateGameState(data.data);
+    } else if (data.type === "chat_message") {
+      addChatMessage(data.username, data.message, data.timestamp);
+    } else if (data.type === "game_state") {
+      updateGameState(data.data);
+    }
+  };
+
+  function updateGameState(gameData) {
+    if (!gameData) return;
+
+    document.getElementById("room-name").textContent = gameData.room_name;
+    document.getElementById("player-x").textContent = gameData.players.X;
+    document.getElementById("player-o").textContent =
+      gameData.players.O || "Esperando...";
+    document.getElementById("current-player").textContent =
+      gameData.current_player;
+
+    const statusElement = document.getElementById("game-status");
+    const statusText = getStatusText(gameData.game_state);
+    statusElement.textContent = statusText;
+
+    updateBoard(gameData.board);
+  }
+
+  function getStatusText(gameState) {
+    const statusMap = {
+      WAITING: "Esperando jugador",
+      ACTIVE: "En juego",
+      X_WON: "❌ Ganó!",
+      O_WON: "⭕ Ganó!",
+      TIE: "Empate!",
+    };
+    return statusMap[gameState] || gameState;
+  }
+
+  function updateBoard(board) {
+    for (let i = 0; i < 9; i++) {
+      const cell = document.getElementById(`cell-${i}`);
+      if (cell) {
+        cell.innerHTML = board[i] === "X" ? "❌" : board[i] === "O" ? "⭕" : "";
+      }
+    }
+  }
+
+  document.getElementById("game-board").addEventListener("click", function (e) {
+    const cell = e.target.closest("[data-position]");
+    if (cell && gameData.is_player && gameData.game_state === "ACTIVE") {
+      const position = cell.getAttribute("data-position");
+
+      gameSocket.send(
+        JSON.stringify({
+          type: "make_move",
+          user_id: gameData.user_id,
+          position: parseInt(position),
+        })
+      );
+    }
+  });
+
+  const chatInput = document.getElementById("chat-input");
+  const chatSend = document.getElementById("chat-send");
+
+  function addChatMessage(username, message, timestamp) {
+    const chatMessages = document.getElementById("chat-messages");
+    const messageDiv = document.createElement("div");
+    messageDiv.className = "mb-2";
+
+    const time = timestamp || new Date().toLocaleTimeString();
+    messageDiv.innerHTML = `
+            <div class="flex justify-between text-xs text-gray-500">
+                <strong>${username}</strong>
+                <span>${time}</span>
+            </div>
+            <div class="text-sm">${message}</div>
+        `;
+
+    chatMessages.appendChild(messageDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  chatSend.addEventListener("click", sendChatMessage);
+  chatInput.addEventListener("keypress", function (e) {
+    if (e.key === "Enter") {
+      sendChatMessage();
+    }
+  });
+
+  function sendChatMessage() {
+    const message = chatInput.value.trim();
+    if (message) {
+      gameSocket.send(
+        JSON.stringify({
+          type: "chat_message",
+          username: gameData.username,
+          message: message,
+          timestamp: new Date().toLocaleTimeString(),
+        })
+      );
+      chatInput.value = "";
+    }
+  }
+
+  addChatMessage("Sistema", "Bienvenido al chat de la partida!");
+</script>
+{% endblock %}
